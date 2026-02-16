@@ -1,0 +1,18 @@
+# LCEL Pipeline for Decomposed Question-Answering
+
+This project uses LangChain Expression Language (LCEL) to create a three-stage question processing pipeline: decomposition, batch answering, and synthesis.
+
+## Where LCEL Pipes Are Used
+
+LCEL pipes (`|`) chain components declaratively and composably. In this code:
+
+- `decomposer = decompose_prompt | model` - Chains a prompt template with the LLM model
+- `answer_chain = answer_prompt | model` - Creates an answer chain
+- `combiner = format_runnable | combine_prompt | model` - Chains formatting, prompt, and model
+- `pipeline = decomposer | parse_subq_runnable | run_answers_runnable | combiner` - Composes the complete pipeline
+
+LCEL pipes provide functional composition, lazy execution, native streaming support, and seamless integration with LangChain tools.
+
+## Why Batch Helps
+
+The `batch()` method processes all sub-questions in parallel rather than sequentially. This significantly reduces total execution time, especially with multiple sub-questions, because API calls can be made simultaneously instead of waiting for each individual response. For 3 sub-questions, batch processing can be up to 3x faster than sequential processing.
